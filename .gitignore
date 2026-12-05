@@ -1,0 +1,10 @@
+# 本机环境检测缓存（每台机器不同，不入库）
+.runtime.json
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统
+.DS_Store
+Thumbs.db
