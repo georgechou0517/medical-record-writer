@@ -478,25 +478,15 @@ def lint(text: str, draft: bool = False, fmt: str = "dabingli", age_mode: str = 
         return any(mk in window for mk in UNCERTAIN_MARKERS)
 
     hpi_text = slice_between(body, ["现病史"], ["既往史"])
-    day_hits = []
     bad_rel = []
     for m in RE_RELATIVE_NUM.finditer(body):
         tok = m.group(0)
         if _has_marker(body, m.start(), tok):
             continue
-        # 现病史里的「X 天前」是病程，应写「第X天」
+        # 现病史里的「X 天前」是病程表述，与「第X天」一样允许
         if re.search(r"(?:天|日)\s*前$", tok) and tok in hpi_text:
-            day_hits.append(tok)
-        else:
-            bad_rel.append(tok)
-    if day_hits:
-        uniq = []
-        for r in day_hits:
-            if r not in uniq:
-                uniq.append(r)
-        add("error", "day_index",
-            f"现病史病程不用「{'、'.join(uniq[:3])}」，改用「第X天」："
-            f"如「患者咳嗽、咳痰第 3 天」；具体日期用 yyyy.mm.dd")
+            continue
+        bad_rel.append(tok)
     bad_rel += RE_RELATIVE_HARD.findall(body)
     for m in RE_RELATIVE_SOFT.finditer(body):
         if not _has_marker(body, m.start(), m.group(0)):
@@ -514,9 +504,11 @@ def lint(text: str, draft: bool = False, fmt: str = "dabingli", age_mode: str = 
     _chief = slice_between(body, ["主诉"], ["现病史"])
     m_day = re.search(r"(\d+)\s*天", _chief)
     if m_day and hpi_text and PENDING not in hpi_text and not is_neonatal:
-        if not re.search(r"第\s*\d+\s*天", hpi_text):
+        has_day = re.search(r"第\s*\d+\s*天", hpi_text)
+        has_ago = re.search(r"\d+\s*(?:天|日)\s*前", hpi_text)
+        if not has_day and not has_ago:
             add("info", "day_index",
-                f"主诉以「{m_day.group(0)}」计病程，现病史未见「第X天」表述，建议写成「…第 {m_day.group(1)} 天」")
+                f"主诉以「{m_day.group(0)}」计病程，现病史未见「第X天」或「X 天前」表述，建议写成「…第 {m_day.group(1)} 天」")
 
     # 体格检查有无：仅有标题、全是【待补充】的，视同没有
     exam_present = find_label(body, ["体格检查"]) != -1
