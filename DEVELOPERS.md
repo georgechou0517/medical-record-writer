@@ -239,6 +239,31 @@ references/templates/admission.md --draft --format admission → 0 error
 
 ---
 
+## 六·五、SkillHub 打包
+
+发布到 SkillHub 的 zip **必须**把 `SKILL.md` 放在包根目录（不套外层文件夹）。以下文件**不得**进包：
+
+| 排除项 | 原因 |
+|---|---|
+| `.git/` `.idea/` `.vscode/` `node_modules/` | 与技能无关 |
+| `__pycache__/` `*.pyc` | 编译缓存 |
+| `.runtime.json` | 本机 Python 检测缓存，进包会让别人跳过首次检测 |
+| `.gitignore` | SkillHub 规范不允许出现 |
+| `LICENSE` | SkillHub 规范不允许出现；LICENSE 只留在仓库里 |
+
+> `LICENSE` 不进包不影响授权——MIT-0 本身不要求随分发附带；上游 MIT 的署名义务由 **`THIRD-PARTY-NOTICES.md`** 承担，该文件**必须留在包里**。
+
+打完包用官方 CLI 校验一遍：
+
+```bash
+skillhub publish medical-record-writer-<版本>.zip --dry-run
+# 期望输出：✓ Dry-run passed: medical-record-writer@<版本>
+```
+
+打包时建议用 `ZIP_DEFLATED`，并把文件权限统一写成 `0644`（`create_system=3`），避免 Windows 权限位带进包。
+
+---
+
 ## 七、许可
 
 MIT-0。可自由使用、修改、再分发，无需署名。完整条款见 `LICENSE`。

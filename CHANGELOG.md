@@ -19,6 +19,7 @@
 - README 开头增加致谢（郴州市第一人民医院各院区带教老师）。
 - 校验输出显示病例模式（成人 / 儿科 / 新生儿 / 产科）与年龄。
 - SKILL.md 补充 SkillHub 发布元数据：`slug`（medical-record-writer）、`displayName`、`summary`、`tags`、`homepage`。
+- SkillHub 打包排除 `.gitignore` 与 `LICENSE`（规范不允许），打包规则写入 `DEVELOPERS.md` 六·五。
 
 ### Fixed
 
