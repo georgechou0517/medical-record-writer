@@ -500,15 +500,16 @@ def lint(text: str, draft: bool = False, fmt: str = "dabingli", age_mode: str = 
             f"相对日期「{'、'.join(uniq[:5])}」未带不确定标记。能确定具体日期就写 yyyy.mm.dd；"
             f"确实记不清或年代久远，写「约 X 年前」「约 X 周前」")
 
-    # 主诉按天计病程时，现病史宜出现「第X天」
+    # 现病史要让人一眼看出病程，不用拿日期自己减
     _chief = slice_between(body, ["主诉"], ["现病史"])
     m_day = re.search(r"(\d+)\s*天", _chief)
-    if m_day and hpi_text and PENDING not in hpi_text and not is_neonatal:
-        has_day = re.search(r"第\s*\d+\s*天", hpi_text)
-        has_ago = re.search(r"\d+\s*(?:天|日)\s*前", hpi_text)
-        if not has_day and not has_ago:
-            add("info", "day_index",
-                f"主诉以「{m_day.group(0)}」计病程，现病史未见「第X天」或「X 天前」表述，建议写成「…第 {m_day.group(1)} 天」")
+    if hpi_text and PENDING not in hpi_text and not is_neonatal and not is_obstetric:
+        has_rel = re.search(r"第\s*\d+\s*天|\d+\s*(?:天|日|小时)\s*前", hpi_text)
+        has_abs = re.search(r"\d{4}\.\d{2}\.\d{2}", hpi_text)
+        if not has_rel and (m_day or has_abs):
+            add("warn", "day_index",
+                "现病史没有直接写出病程时长（第X天 / X 天前），读者得拿入院日期自己减。"
+                "建议写成「…第 X 天（yyyy.mm.dd 起病）」或「…X 天前开始…」")
 
     # 体格检查有无：仅有标题、全是【待补充】的，视同没有
     exam_present = find_label(body, ["体格检查"]) != -1
